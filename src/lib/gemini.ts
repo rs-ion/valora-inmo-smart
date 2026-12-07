@@ -1,5 +1,12 @@
 import { GoogleGenAI } from "@google/genai";
 
+const MODEL_CANDIDATES = [
+  "gemini-3.5-flash-lite",
+  "gemini-3-flash-preview",
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-flash",
+] as const;
+
 export function isGeminiConfigured(): boolean {
   const key = process.env.GEMINI_API_KEY?.trim();
   return Boolean(key && key.length > 10);
@@ -17,24 +24,27 @@ export async function generateGeminiText(params: {
     return { text: fallbackText, modelUsed: "deterministic-fallback" };
   }
 
-  try {
-    const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: prompt,
-      config: {
-        systemInstruction,
-        temperature: 0.35,
-      },
-    });
+  const ai = new GoogleGenAI({ apiKey });
 
-    const text = response.text?.trim();
-    if (!text) {
-      return { text: fallbackText, modelUsed: "deterministic-fallback" };
+  for (const model of MODEL_CANDIDATES) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents: prompt,
+        config: {
+          systemInstruction,
+          temperature: 0.35,
+        },
+      });
+
+      const text = response.text?.trim();
+      if (text) {
+        return { text, modelUsed: model };
+      }
+    } catch (error) {
+      console.warn(`[Gemini API fallback - ${model}]`, error);
     }
-    return { text, modelUsed: "gemini-2.5-flash" };
-  } catch (error) {
-    console.warn("[Gemini API fallback]", error);
-    return { text: fallbackText, modelUsed: "deterministic-fallback" };
   }
+
+  return { text: fallbackText, modelUsed: "deterministic-fallback" };
 }

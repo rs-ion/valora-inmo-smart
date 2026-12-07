@@ -11,7 +11,7 @@ Réplica completa e independiente de **Valora Inmo Smart** (sin límites de cré
   - `/admin` (`admin/page.tsx`) y `/login` (`login/page.tsx`): Panel protegido con Supabase Auth para aprobar propiedades del Pool, revisar leads y gestionar matches.
 - **Backend & Agentes (`src/app/api/`)**:
   - `/api/uf`: Valor diario de la UF desde `mindicador.cl/api/uf` con respaldo en tabla `uf_cache` de Supabase y fallback local.
-  - `/api/agents/asesor-tasacion`: Cálculo paramétrico determinista + redacción ejecutiva con Gemini (`gemini-2.5-flash`).
+  - `/api/agents/asesor-tasacion`: Cálculo paramétrico determinista + redacción ejecutiva con Gemini (`gemini-3.5-flash-lite` con respaldo en cascada).
   - `/api/agents/analista-mercado`: Cálculo financiero determinista + matching C2C + análisis con Gemini.
   - `/api/pool/publish` y `/api/matches`: Persistencia en Supabase + disparo de webhooks (`N8N_WEBHOOK_URL`, `MAKE_WEBHOOK_URL`, `HUBSPOT_WEBHOOK_URL`).
 - **Analítica (`src/lib/analytics.ts` + `src/app/layout.tsx`)**:
